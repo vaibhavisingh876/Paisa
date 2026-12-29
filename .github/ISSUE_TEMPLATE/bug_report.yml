@@ -13,7 +13,7 @@ body:
     attributes:
       label: What happened?
       description: A clear and concise description of the bug.
-      placeholder: When I add an expense with an exact split, ...
+      placeholder: When I add a transaction with a decimal amount, ...
     validations:
       required: true
 
@@ -61,7 +61,7 @@ body:
       options:
         - Frontend (client)
         - Backend (server)
-        - Database or seed data
+        - Database or local data
         - Documentation
         - Not sure
     validations:

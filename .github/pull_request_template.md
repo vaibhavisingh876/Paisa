@@ -23,7 +23,8 @@ Closes #
 - [ ] `npm test` passes
 - [ ] `npm run build` passes
 - [ ] Manually verified in the browser (desktop + narrow mobile width)
-- [ ] `npm run seed` still works from a clean database
+- [ ] Overview totals, Transactions list, and Budgets stay in sync after changes
+- [ ] `npm run db:reset` still works from a clean database (stop the server first)
 
 ## Screenshots / recordings (for UI changes)
 

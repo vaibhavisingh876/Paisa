@@ -59,8 +59,10 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-**[INSERT MAINTAINER CONTACT EMAIL]**.
+reported privately to the community leaders responsible for enforcement using
+the contact method listed on the repository's GitHub profile page (for example,
+the maintainer's profile email or a direct message). If no contact method is
+listed, please open a private GitHub issue or use GitHub's report-abuse tools.
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the

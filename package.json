@@ -1,8 +1,8 @@
 {
-  "name": "splitease",
+  "name": "paisa",
   "version": "1.0.0",
   "private": true,
-  "description": "SplitEase — a full-stack app to split shared expenses with friends and settle up cleanly. Starter project for SWOC contributors.",
+  "description": "Paisa — a calm, local-first personal finance tracker for tracking income, expenses and monthly budgets. Starter project for SWOC contributors.",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -14,7 +14,7 @@
     "dev:client": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
     "test": "npm --prefix server test",
-    "seed": "npm --prefix server run seed",
+    "db:reset": "npm --prefix server run db:reset",
     "issues:publish": "node scripts/publish-issues.mjs"
   },
   "devDependencies": {

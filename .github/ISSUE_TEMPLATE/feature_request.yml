@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a new feature or an improvement to SplitEase
+description: Suggest a new feature or an improvement to Paisa
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -20,7 +20,7 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: What should SplitEase do? Sketches, flow ideas, or API shapes are welcome.
+      description: What should Paisa do? Sketches, flow ideas, or API shapes are welcome.
     validations:
       required: true
 

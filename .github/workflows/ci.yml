@@ -41,7 +41,7 @@ jobs:
       - name: Install client dependencies
         run: npm --prefix client ci
 
-      - name: Run API smoke tests
+      - name: Run backend tests
         run: npm test
 
       - name: Build frontend

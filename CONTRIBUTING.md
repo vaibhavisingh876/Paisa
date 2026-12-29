@@ -1,129 +1,130 @@
-# Contributing to SplitEase
+# Contributing to Paisa
 
-First off — thank you for considering a contribution! SplitEase is built for **SWOC (Social Winter of Code)** as a real, working project that beginners and experienced developers can improve together.
+Thank you for considering a contribution! Paisa is built for **SWOC (Social Winter of Code)** as a real, working personal finance tracker that newcomers and experienced developers can meaningfully improve together.
 
-This guide explains how to claim an issue, set up the project, write code that fits in, and get your pull request merged smoothly.
+This guide walks through how to claim an issue, run the project locally, follow repository conventions, and get your pull request merged smoothly.
 
 ---
 
 ## Code of Conduct
 
-Everyone who participates in this project is expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md). Be kind, be patient, and assume good intent. Harassment or disrespectful behaviour will not be tolerated.
+Everyone participating in this project is expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md). Be respectful, patient, and constructive.
 
 ---
 
 ## Ways to contribute
 
-You do not need to be an expert to help.
-
-- **Code** — fix bugs, build new features, improve accessibility or performance.
-- **Documentation** — clarify setup steps, write API examples, improve comments, fix typos.
-- **Design** — suggest UI improvements, icons, or better empty/error states (attach mockups to an issue).
-- **Testing** — write automated tests, or manually verify PRs on different screen sizes.
-- **Reviewing** — give thoughtful feedback on other contributors' pull requests.
-- **Community** — answer questions, welcome newcomers, help triage new issues.
+- **Code** — ship features, fix bugs, tighten mobile layouts, improve accessibility or performance.
+- **Documentation** — write `docs/ARCHITECTURE.md`, refine setup instructions, clarify API examples, fix typos.
+- **Design** — propose cleaner UI states, icon improvements, or dark-mode palettes (attach screenshots or sketches).
+- **Testing** — expand automated API/unit tests, add frontend tests, or verify PRs on desktop and mobile widths.
+- **Reviews** — offer thoughtful, actionable feedback on other contributors' pull requests.
 
 ---
 
 ## SWOC workflow (issue → merged PR)
 
-### 1. Find an issue you like
+### 1. Find an issue
 
-Browse the **Issues** tab on GitHub. Each issue has:
+Browse the **Issues** tab on GitHub (or preview the starter backlog in [`docs/issues/`](docs/issues/README.md)). Issues use these labels:
 
 | Label | Meaning |
 | ----- | ------- |
-| `beginner` | Small, well-scoped task — great for your first PR |
-| `intermediate` | Full-stack feature touching API and/or UI |
-| `advanced` | Larger architectural work or non-trivial logic |
+| `beginner` | Small, well-scoped task — ideal for your first PR |
+| `intermediate` | Full-stack feature touching API, schema, and/or UI |
+| `advanced` | Larger architectural, testing, DevOps, or security work |
 | `good first issue` | Extra-gentle onboarding tasks (subset of `beginner`) |
 | `frontend`, `backend`, `documentation`, `testing`, `devops`, `security` | Area of the codebase |
 | `SWOC` | Part of the SWOC starter backlog |
 
-Read the issue description, acceptance criteria, and hints **fully** before commenting.
+Read the issue's **Context**, **Scope**, **Acceptance criteria**, and **Out of scope** carefully before commenting.
 
 ### 2. Claim it
 
-- Comment on the issue: "I'd like to work on this. My plan is …" (a short plan helps mentors spot blockers early).
-- **Wait to be assigned** before starting work. Issues are assigned on a first-come, first-served basis.
-- One issue at a time for beginners — finish and get a PR merged before claiming another.
-- If you are blocked or can no longer work on an assigned issue, comment within **3 days** so it can be reassigned.
-- Issues with no activity for **7 days** after assignment may be unassigned and returned to the pool.
+- Comment on the issue with a brief plan: *"I'd like to work on this. My approach is …"*
+- **Wait to be assigned** before writing code. Issues are assigned first-come, first-served.
+- For beginners, work on **one issue at a time** — finish and merge your PR before claiming another.
+- If you are blocked or need to step back, comment within **3 days** so the issue can be reassigned.
+- Assigned issues with no activity for **7 days** may be unassigned and reopened for others.
 
-> Found a bug or have an idea that is not in the backlog? Open an issue using the **Bug report** or **Feature request** template first. Wait for a maintainer to label/approve it before writing code.
+> Spotted a bug or have an idea outside the backlog? Open an issue using the **Bug report** or **Feature request** template first, and wait for maintainer approval before implementing it.
 
 ### 3. Fork and branch
 
 ```bash
-# Fork the repository on GitHub, then:
-git clone https://github.com/<your-github-username>/splitease.git
-cd splitease
-git remote add upstream https://github.com/<maintainer-username>/splitease.git
+# Fork the repository on GitHub, then clone your fork
+git clone <url-of-your-fork>
+cd paisa
+
+# Add the original repository as "upstream"
+git remote add upstream <url-of-the-upstream-repository>
 
 # Always branch from the latest main
 git fetch upstream
-git checkout -b feat/42-dark-mode upstream/main
+git checkout -b feat/12-dark-mode upstream/main
 ```
 
 **Branch naming**
 
 | Type | Pattern | Example |
 | ---- | ------- | ------- |
-| Feature | `feat/<issue-number>-<short-slug>` | `feat/42-dark-mode` |
-| Bug fix | `fix/<issue-number>-<short-slug>` | `fix/57-mobile-overflow` |
-| Docs | `docs/<issue-number>-<short-slug>` | `docs/58-architecture-readme` |
-| Tests / refactor / chore | `test/…`, `refactor/…`, `chore/…` | `test/73-api-coverage` |
+| Feature | `feat/<issue-number>-<short-slug>` | `feat/12-dark-mode` |
+| Bug fix | `fix/<issue-number>-<short-slug>` | `fix/18-mobile-overflow` |
+| Docs | `docs/<issue-number>-<short-slug>` | `docs/22-architecture-guide` |
+| Tests / refactor / chore | `test/…`, `refactor/…`, `chore/…` | `test/29-summary-edge-cases` |
 
-### 4. Set up and build
+### 4. Set up locally
 
-Follow the [Getting started](README.md#getting-started) section of the README. The short version:
+See [Getting started](README.md#getting-started) in the README for full details. The short version:
 
 ```bash
-npm run setup   # installs root + server + client dependencies
-npm run dev     # API on :4000, React app on :5173
-npm run seed    # resets demo data whenever you need a clean slate
+npm run setup     # installs root + server + client dependencies
+npm run dev       # starts API on :4000 and React app on :5173
+npm run db:reset  # stop the server first; wipes local SQLite data
 ```
 
-### 5. Work on the issue
+Paisa is **local-first and single-user** — there are no accounts, logins, or seed data. The database starts empty; add your own transactions via the UI when testing manually.
 
-- Keep changes focused on the issue. Unrelated refactors make reviews slower and may be rejected.
+### 5. Make your changes
+
+- Keep your PR strictly scoped to the assigned issue. Unrelated refactors slow down review.
 - Follow the [coding guidelines](#coding-guidelines) below.
-- Update documentation (README, comments) when your change affects setup, API behaviour, or the data model.
-- For UI changes, check your work in the browser at desktop and mobile widths (and both split modes in the expense form).
+- Update `README.md`, comments, or docs whenever your change affects setup, endpoints, environment variables, or the schema.
+- For UI work, verify both desktop and narrow mobile widths (≥ 360px), and confirm Overview, Transactions, and Budgets remain consistent after edits.
 
 ### 6. Commit
 
-Write clear commits in the [Conventional Commits](https://www.conventionalcommits.org/) style:
+Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```text
-feat(expenses): add delete endpoint with cascade cleanup
-fix(client): keep settle-up amounts from wrapping on small screens
-docs(readme): document the VITE_API_URL variable
-test(api): cover exact-split validation errors
+feat(client): add dark theme with saved preference
+fix(server): reject invalid calendar dates on transaction patch
+docs(readme): document CSV export query parameters
+test(api): cover month-boundary cash-flow trend calculation
 ```
 
-- Use the imperative mood ("add", not "added").
-- Reference the issue in the commit body when useful (`Refs #42`).
-- Keep commits small and logical.
+- Use the imperative mood (*"add"*, not *"added"*).
+- Reference the issue in the commit body when helpful (`Refs #12`).
+- Keep commits focused and readable.
 
 ### 7. Open a pull request
 
-Push your branch and open a PR against `main`. The PR template will guide you:
+Push your branch to your fork and open a PR against `main`. Fill in the PR template:
 
 - **Summary** of what changed and why.
-- **`Closes #<issue-number>`** so the issue closes automatically on merge.
-- **How you tested it** — commands run, steps followed, edge cases checked.
-- **Screenshots or a short screen recording** for UI changes (before/after if possible).
-- **Checklist** — code follows guidelines, tests pass, docs updated, no secrets committed.
+- **`Closes #<issue-number>`** so GitHub links and closes the issue on merge.
+- **How you tested it** — commands run, flows checked, edge cases covered.
+- **Screenshots or a short recording** for any UI change (before/after is appreciated).
+- **Checklist** — all boxes honestly checked.
 
-Open a **draft PR** early if you want feedback while you are still working.
+Feel free to open a **draft PR** early if you want mentor feedback on your approach.
 
 ### 8. Review and merge
 
-- A mentor/maintainer will review your PR, usually within **2–4 days**.
-- CI must be green (dependency install, tests, production build).
-- Address feedback by pushing new commits to the same branch. Please reply to every comment so reviewers know what you changed.
-- Once approved, a maintainer will **squash-merge** your PR. 🎉 Your contribution is now part of SplitEase!
+- A mentor or maintainer will typically review your PR within **2–4 days**.
+- GitHub Actions CI must pass (`npm test` and `npm run build` on Node 22 and 24).
+- Push updates to the same branch to address feedback, and reply to review comments so reviewers know what changed.
+- Approved PRs are **squash-merged** into `main`.
 
 ---
 
@@ -133,78 +134,87 @@ Open a **draft PR** early if you want feedback while you are still working.
 
 - Node.js **22+**, ES modules (`import`/`export`) everywhere, modern JavaScript.
 - 2-space indentation, semicolons, single quotes, trailing commas in multi-line structures (see `.editorconfig`).
-- No secrets, tokens, or personal `.env` files in commits.
-- Avoid adding new dependencies unless the issue asks for it. If you think one is needed, discuss it in the issue first.
+- Never commit secrets, `.env` files, `node_modules/`, `client/dist/`, or `*.db*` files.
+- Do not add new runtime dependencies unless the issue calls for it — discuss first in the issue comments.
 
 ### Backend (`server/`)
 
-- **Validate everything** in the service layer (`server/src/services/`) and throw `HttpError(status, message)` for expected failures. The central handler in `app.js` returns `{ error }`.
-- **Money is always integer paise.** Never use `parseFloat` on rupees or store decimal rupees.
-- **Use transactions** (`db.transaction(...)`) when a single operation writes to more than one table.
-- **Use parameterised queries** (`?` placeholders). Never interpolate user input into SQL strings.
-- **Keep the app factory testable.** `createApp(db)` lives in `app.js`; entry-point code belongs only in `index.js` / `scripts/`.
-- **Keep SQLite schema in `schema.sql`** in sync with any new tables/columns. The database is recreated from this file, so test your change with `npm run seed`.
-- Add or update a smoke test in `server/test/` when you add an endpoint or change validation.
+- **Validate in the service layer** (`server/src/services/`) and throw `HttpError(status, message)` for expected errors. The central error handler in `server/src/app.js` turns them into `{ error }`.
+- **Money is always integer paise.** Never parse rupees with `parseFloat` or store floating-point rupee values.
+- **Use parameterised SQL** (`?` or named `@param` placeholders). Never interpolate user input into SQL strings.
+- **Escape `LIKE` wildcards** when implementing search filters (see `escapeLike` in `server/src/services/transactions.js`).
+- **Use SQLite transactions** (`db.transaction(...)`) whenever a single operation writes multiple rows/tables.
+- **Keep `createApp(db)` pure and testable** in `server/src/app.js`; process startup belongs only in `server/src/index.js` and `server/src/scripts/`.
+- **Keep `server/src/schema.sql` up to date** when adding tables or columns. Remember to keep `server/src/lib/constants.js` and `client/src/constants.js` in sync when changing shared limits or built-in categories.
+- **Keep Paisa single-user / no-auth** unless maintainers explicitly approve otherwise in an issue.
 
 ### Frontend (`client/`)
 
-- Function components with hooks; no class components.
-- Put reusable UI in `src/components/`, route-level views in `src/pages/`, pure helpers in `src/utils/`, API calls in `src/api.js`.
-- **Never call `fetch` directly in components** — add a method to `src/api.js` so error handling stays consistent.
-- **Format money only with `formatINR` and parse rupee input only with `rupeesToPaise`** (`src/utils/money.js`).
-- **Style with the CSS variables in `src/styles.css`** (e.g. `var(--primary)`, `var(--surface)`, `var(--text-muted)`). Avoid hard-coded hex colours so future themes stay easy.
-- Give every input a `<label>`, every button an accessible name, and every image/icon meaningful `alt`/`aria-hidden`.
-- Keep the UI usable on mobile (≥ 360px wide) and with a keyboard only.
+- Function components with hooks only.
+- Place reusable UI in `src/components/`, routes/views in `src/pages/`, pure helpers in `src/utils/`, and API calls in `src/api.js`.
+- **Do not call `fetch` directly inside components** — add methods to `src/api.js` so base URL, error parsing, and JSON handling stay consistent.
+- **Format and parse money only via `formatINR`, `rupeesToPaise`, and `paiseToRupeeInput`** (`src/utils/money.js`).
+- **Style with the CSS custom properties in `src/styles.css`** (`--bg`, `--surface`, `--ink`, `--ink-2`, `--ink-3`, `--line`, `--primary`, `--expense`, `--amber`, etc.) instead of hard-coded hex values so themes stay consistent.
+- Keep accessibility intact: associate every input with a `<label>`, give icon-only buttons an `aria-label`, mark decorative icons `aria-hidden="true"`, keep keyboard navigation working, and respect `prefers-reduced-motion`.
+- Keep layouts usable down to `360px` wide without horizontal overflow.
 
 ### Documentation
 
-- Update the README or add code comments when behaviour, scripts, API payloads, or environment variables change.
-- Use fenced code blocks with a language tag and test any command you document.
+- Update `README.md` or inline comments whenever scripts, API contracts, schema, or env vars change.
+- Use fenced code blocks with language tags and test documented commands.
+- Never document fake demo credentials or pre-filled seed data — Paisa starts empty by design.
 
 ---
 
-## Checks before you open a PR
+## Checks before opening a PR
 
-Run these from the repository root:
+Run both from the repository root:
 
 ```bash
-npm test          # backend smoke tests
-npm run build     # production frontend build
+npm test       # backend unit and API tests (node --test)
+npm run build  # production Vite build into client/dist/
 ```
 
-- Both must pass with no errors.
-- Start the app (`npm run dev`) and manually verify the flow you changed.
-- `git status` should show only intended files — no `.env`, no `*.db`, no `node_modules`, no `client/dist`.
+Also:
+
+- Start the app with `npm run dev` and manually verify the flows you touched (including empty, error, and narrow mobile states).
+- Run `git status` and confirm only intended source/doc files are staged — no `.env`, `*.db*`, `node_modules/`, or `client/dist/`.
 
 ---
 
-## Review process (for maintainers / mentors)
+## Testing guidelines
 
-- Review within 2–4 days where possible; acknowledge PRs even if a full review will take longer.
-- Be specific and kind. Explain *why* a change is requested and link to docs or examples.
-- Check: scope matches the issue, validation exists on the server, money uses paise, accessibility basics are covered, tests/docs updated, no unrelated changes.
-- Only merge when CI is green and at least one maintainer has approved. Use **squash and merge** with a Conventional Commit title.
-- Thank the contributor and mention their work in release notes where relevant.
+- Tests live in `server/test/*.test.js` and run via `npm test` (`node --test "test/*.test.js"` in `server/`).
+- Reuse `server/test/helpers.js`:
+  - `startTestServer(options)` — launches the real Express app on an ephemeral port backed by an `:memory:` SQLite database.
+  - `apiFor(baseUrl)` — convenience `get`, `post`, `patch`, `put`, and `del` JSON helpers.
+  - `request` and `requestRaw` — low-level helpers (use `requestRaw` for malformed JSON or oversized payloads).
+- Unit-test pure logic (date/month helpers, CSV parsers, recurrence math) directly, and test API routes over HTTP to cover status codes, headers, and error messages.
+- Include a regression test with every bug fix, and cover both happy paths and `400` / `404` validation paths on new endpoints.
+- Keep tests deterministic, fast, and completely independent of `server/data/paisa.db` or network access.
 
 ---
 
-## Reporting bugs and requesting features
+## Review guidelines (for maintainers & mentors)
 
-- Search existing issues first to avoid duplicates.
-- Use the **Bug report** template: steps to reproduce, expected vs actual, screenshots/console output, environment (OS, Node version, browser).
-- Use the **Feature request** template: problem, proposed solution, alternatives considered, and which difficulty label you think fits.
-- For **security vulnerabilities**, please do not open a public issue — contact the maintainers privately (see the repository profile) and give them time to respond before disclosure.
+- Aim to respond within **2–4 days**, even if a deeper review needs more time.
+- Keep feedback specific, respectful, and educational — explain *why* a change helps.
+- Verify: scope matches the issue, validation happens server-side, money uses integer paise, accessibility and mobile layout are intact, tests and docs are updated, and no unrelated files slipped in.
+- Merge only when CI is green and approved, using **squash and merge** with a Conventional Commit title.
+
+---
+
+## Reporting bugs & requesting features
+
+- Search open and closed issues first to avoid duplicates.
+- Use the **Bug report** template with clear reproduction steps, expected vs. actual behaviour, screenshots/logs, and your Node.js version.
+- Use the **Feature request** template with the problem statement, proposed solution, area, and suggested difficulty.
+- For **security issues**, please do not open a public issue — contact the maintainers privately through the repository profile.
 
 ---
 
 ## Recognition
 
-Every merged PR is credited in the project history. SWOC participants: your contributions count toward the program only when they are made during the program window under the program's rules — follow your mentor's guidance for tracking.
+Every merged PR is credited in the repository's commit history. SWOC participants: follow the official SWOC timeline and rules so your merged PRs are counted properly.
 
----
-
-## Questions?
-
-Open a draft PR or issue and tag a maintainer, or ask in the SWOC community channel. No question is too small — we would rather help you early than see you struggle silently.
-
-Thank you for making SplitEase better! 💚
+Thank you for helping make Paisa better!
