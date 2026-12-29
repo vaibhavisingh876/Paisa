@@ -1,0 +1,22 @@
+{
+  "name": "splitease-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express + SQLite API for SplitEase",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node src/scripts/reset-db.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "labels": [
+    { "name": "beginner", "color": "1D8348", "description": "Small, well-scoped task — great for first-time contributors" },
+    { "name": "intermediate", "color": "B7791F", "description": "Full-stack feature touching API and/or UI" },
+    { "name": "advanced", "color": "B03A2E", "description": "Larger architectural work or non-trivial logic" },
+    { "name": "good first issue", "color": "7057FF", "description": "Extra-gentle onboarding tasks for new contributors" },
+    { "name": "SWOC", "color": "F97316", "description": "Part of the SWOC starter backlog" },
+    { "name": "frontend", "color": "1F6FEB", "description": "React client (client/)" },
+    { "name": "backend", "color": "6F42C1", "description": "Express API and SQLite database (server/)" },
+    { "name": "documentation", "color": "0075CA", "description": "Docs, guides and comments" },
+    { "name": "testing", "color": "0F766E", "description": "Automated tests and CI" },
+    { "name": "devops", "color": "5319E7", "description": "Build, packaging and deployment tooling" },
+    { "name": "security", "color": "B60205", "description": "Security-related work" },
+    { "name": "enhancement", "color": "A2EEEF", "description": "New feature or improvement" },
+    { "name": "bug", "color": "D73A4A", "description": "Something is not working as expected" }
+  ],
+  "issues": [
+    {
+      "title": "Add dark mode with a saved theme preference",
+      "labels": ["beginner", "good first issue", "frontend", "SWOC"],
+      "file": "beginner/01-dark-mode.md"
+    },
+    {
+      "title": "Audit and polish the mobile layout",
+      "labels": ["beginner", "frontend", "SWOC"],
+      "file": "beginner/02-mobile-polish.md"
+    },
+    {
+      "title": "Give expense categories distinct icons and colours",
+      "labels": ["beginner", "good first issue", "frontend", "SWOC"],
+      "file": "beginner/03-category-badges.md"
+    },
+    {
+      "title": "Polish loading skeletons, empty states and error states",
+      "labels": ["beginner", "frontend", "SWOC"],
+      "file": "beginner/04-loading-empty-error-states.md"
+    },
+    {
+      "title": "Improve validation accessibility in the add-expense form",
+      "labels": ["beginner", "frontend", "SWOC"],
+      "file": "beginner/05-expense-form-a11y.md"
+    },
+    {
+      "title": "Add quick search to the dashboard groups list",
+      "labels": ["beginner", "good first issue", "frontend", "SWOC"],
+      "file": "beginner/06-dashboard-search.md"
+    },
+    {
+      "title": "Accessibility pass: modal focus, skip link and contrast",
+      "labels": ["beginner", "frontend", "SWOC"],
+      "file": "beginner/07-accessibility-pass.md"
+    },
+    {
+      "title": "Write docs/ARCHITECTURE.md",
+      "labels": ["beginner", "good first issue", "documentation", "SWOC"],
+      "file": "beginner/08-architecture-doc.md"
+    },
+    {
+      "title": "Allow editing an existing expense",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/01-edit-expense.md"
+    },
+    {
+      "title": "Delete an expense with confirmation",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/02-delete-expense.md"
+    },
+    {
+      "title": "Add percentage and shares split modes",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/03-split-modes.md"
+    },
+    {
+      "title": "Let members record settlement payments",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/04-record-settlement.md"
+    },
+    {
+      "title": "Edit group details and manage members",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/05-group-management.md"
+    },
+    {
+      "title": "Add search, filters and sorting to the group expense list",
+      "labels": ["intermediate", "frontend", "SWOC"],
+      "file": "intermediate/06-expense-filters-sort.md"
+    },
+    {
+      "title": "Paginate group expenses with a Load more button",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/07-pagination.md"
+    },
+    {
+      "title": "Add a spending insights panel to the group page",
+      "labels": ["intermediate", "frontend", "SWOC"],
+      "file": "intermediate/08-spending-insights.md"
+    },
+    {
+      "title": "Export group expenses and balances as CSV",
+      "labels": ["intermediate", "backend", "frontend", "SWOC"],
+      "file": "intermediate/09-csv-export.md"
+    },
+    {
+      "title": "Add user authentication and per-user authorization",
+      "labels": ["advanced", "backend", "frontend", "security", "SWOC"],
+      "file": "advanced/01-authentication.md"
+    },
+    {
+      "title": "Build a comprehensive automated test suite and expand CI",
+      "labels": ["advanced", "testing", "backend", "frontend", "SWOC"],
+      "file": "advanced/02-test-suite-ci.md"
+    },
+    {
+      "title": "Support recurring expenses (weekly / monthly)",
+      "labels": ["advanced", "backend", "frontend", "SWOC"],
+      "file": "advanced/03-recurring-expenses.md"
+    },
+    {
+      "title": "Attach receipt images to expenses",
+      "labels": ["advanced", "backend", "frontend", "security", "SWOC"],
+      "file": "advanced/04-receipt-uploads.md"
+    },
+    {
+      "title": "Add multi-currency groups with exchange rates",
+      "labels": ["advanced", "backend", "frontend", "SWOC"],
+      "file": "advanced/05-multi-currency.md"
+    },
+    {
+      "title": "Add Docker setup and production build serving",
+      "labels": ["advanced", "devops", "backend", "SWOC"],
+      "file": "advanced/06-docker-prod.md"
+    },
+    {
+      "title": "Harden the API with security headers, rate limiting and validation",
+      "labels": ["advanced", "backend", "security", "SWOC"],
+      "file": "advanced/07-security-hardening.md"
+    }
+  ]
+}

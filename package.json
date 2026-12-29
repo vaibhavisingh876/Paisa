@@ -1,0 +1,23 @@
+{
+  "name": "splitease",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SplitEase — a full-stack app to split shared expenses with friends and settle up cleanly. Starter project for SWOC contributors.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n api,web -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "seed": "npm --prefix server run seed",
+    "issues:publish": "node scripts/publish-issues.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

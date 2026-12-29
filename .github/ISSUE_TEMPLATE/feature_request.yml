@@ -1,0 +1,66 @@
+name: Feature request
+description: Suggest a new feature or an improvement to SplitEase
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea that is not in the backlog yet? We would love to hear it. For SWOC tasks, maintainers will add difficulty and area labels once the scope is agreed.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation or pain point. Focus on the "why".
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should SplitEase do? Sketches, flow ideas, or API shapes are welcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Frontend (client)
+        - Backend (server)
+        - Full-stack
+        - Documentation
+        - DevOps / tooling
+      default: 2
+    validations:
+      required: true
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Suggested difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+        - Not sure — maintainers decide
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Mockups, links, or examples from other tools.
+    validations:
+      required: false
