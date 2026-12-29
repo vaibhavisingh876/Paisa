@@ -23,31 +23,14 @@ export function rupeesToPaise(input) {
   const text = String(input).trim();
   if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
   const [wholePart, fractionPart = ''] = text.split('.');
-  const paise = Number(wholePart) * 100 + Number(`${fractionPart}00`.slice(0, 2));
+  const paise = Number(wholePart) * 100 + Number(fractionPart.padEnd(2, '0'));
   return Number.isSafeInteger(paise) ? paise : null;
 }
 
-/** Convert paise back into an editable rupee string ("450" or "287.50"). */
+/** Turn stored paise back into a plain input value, e.g. 120050 -> "1200.50". */
 export function paiseToRupeeInput(paise) {
-  const abs = Math.abs(Math.round(paise));
-  const rupees = Math.floor(abs / 100);
-  const remainder = abs % 100;
-  const sign = paise < 0 ? '-' : '';
-  return remainder === 0 ? `${sign}${rupees}` : `${sign}${rupees}.${String(remainder).padStart(2, '0')}`;
-}
-
-/**
- * Mirror of the server's equal-split logic, used to pre-fill the exact split
- * inputs when the user switches split modes.
- */
-export function splitEqually(amountPaise, participantIds) {
-  const ids = [...new Set(participantIds)];
-  if (ids.length === 0) return [];
-  const base = Math.floor(amountPaise / ids.length);
-  let remainder = amountPaise - base * ids.length;
-  return ids.map((userId) => {
-    const extra = remainder > 0 ? 1 : 0;
-    if (remainder > 0) remainder -= 1;
-    return { userId, sharePaise: base + extra };
-  });
+  if (paise === null || paise === undefined) return '';
+  const whole = Math.floor(paise / 100);
+  const remainder = paise % 100;
+  return remainder === 0 ? String(whole) : `${whole}.${String(remainder).padStart(2, '0')}`;
 }

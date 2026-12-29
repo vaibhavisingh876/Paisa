@@ -1,25 +1,24 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import Header from './components/Header.jsx';
-import Footer from './components/Footer.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
-import GroupPage from './pages/GroupPage.jsx';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import AppShell from './components/AppShell.jsx';
+import { ToastProvider } from './context/ToastContext.jsx';
+import BudgetsPage from './pages/BudgetsPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import OverviewPage from './pages/OverviewPage.jsx';
+import TransactionsPage from './pages/TransactionsPage.jsx';
 
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="app-shell">
-        <Header />
-        <main className="app-main">
-          <Routes>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/groups/:groupId" element={<GroupPage />} />
-            <Route path="/404" element={<NotFoundPage />} />
-            <Route path="*" element={<Navigate to="/404" replace />} />
-          </Routes>
-        </main>
-        <Footer />
-      </div>
+      <ToastProvider>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="transactions" element={<TransactionsPage />} />
+            <Route path="budgets" element={<BudgetsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

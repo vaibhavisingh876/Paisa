@@ -8,16 +8,17 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+async function request(path, { method = 'GET', body } = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-      ...options,
+      method,
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(
-      'Could not reach the SplitEase API. Make sure the server is running on port 4000.',
+      'Could not reach the Paisa API. Make sure the server is running on port 4000.',
       0,
     );
   }
@@ -34,19 +35,40 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     throw new ApiError(
-      data?.error || `Request failed with status ${response.status}.`,
+      data?.error || `Request failed (${response.status}). Please try again.`,
       response.status,
     );
   }
+
   return data;
 }
 
+function buildQuery(params = {}) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') search.set(key, value);
+  }
+  const query = search.toString();
+  return query ? `?${query}` : '';
+}
+
 export const api = {
-  getGroups: () => request('/groups').then((data) => data.groups),
-  getUsers: () => request('/users').then((data) => data.users),
-  getGroup: (groupId) => request(`/groups/${groupId}`),
-  createGroup: (payload) =>
-    request('/groups', { method: 'POST', body: JSON.stringify(payload) }),
-  createExpense: (groupId, payload) =>
-    request(`/groups/${groupId}/expenses`, { method: 'POST', body: JSON.stringify(payload) }),
+  getMeta: () => request('/meta'),
+
+  getSummary: (month) => request(`/summary${buildQuery({ month })}`),
+
+  listTransactions: (filters = {}) => request(`/transactions${buildQuery(filters)}`),
+
+  createTransaction: (payload) =>
+    request('/transactions', { method: 'POST', body: payload }),
+
+  updateTransaction: (id, payload) =>
+    request(`/transactions/${id}`, { method: 'PATCH', body: payload }),
+
+  deleteTransaction: (id) => request(`/transactions/${id}`, { method: 'DELETE' }),
+
+  getBudget: () => request('/budget'),
+
+  updateBudget: (monthlyBudgetPaise) =>
+    request('/budget', { method: 'PUT', body: { monthlyBudgetPaise } }),
 };
