@@ -15,6 +15,6 @@ export const config = {
   port: Number(process.env.PORT) || 4000,
   dbFile: process.env.DB_FILE
     ? path.resolve(SERVER_ROOT, process.env.DB_FILE)
-    : path.join(SERVER_ROOT, 'data', 'splitease.db'),
+    : path.join(SERVER_ROOT, 'data', 'paisa.db'),
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
 };

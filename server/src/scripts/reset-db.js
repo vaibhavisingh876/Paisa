@@ -1,12 +1,16 @@
+import fs from 'node:fs';
 import { config } from '../config.js';
-import { openDb } from '../db.js';
-import { seedDatabase } from '../seed.js';
 
-// `npm run seed` (from the repo root or server/) resets the SQLite database
-// back to the demo data.
-const db = openDb({ file: config.dbFile, seed: false });
-const summary = seedDatabase(db, { reset: true });
-db.close();
+// Wipes the entire SQLite database, including all transactions and the budget.
+// Stop the dev server before running this, otherwise the file may be locked.
+const files = ['', '-wal', '-shm', '-journal'].map((suffix) => `${config.dbFile}${suffix}`);
 
-console.log(`Database reset and seeded at ${config.dbFile}`);
-console.log(`  ${summary.users} users, ${summary.groups} groups, ${summary.expenses} expenses`);
+try {
+  for (const file of files) fs.rmSync(file, { force: true });
+  console.log(`Database deleted: ${config.dbFile}`);
+  console.log('The next server start will create a fresh, empty database.');
+} catch (error) {
+  console.error(`Could not delete the database (${error.message}).`);
+  console.error('Stop the running server first, then try `npm run db:reset` again.');
+  process.exit(1);
+}

@@ -1,51 +1,29 @@
--- SplitEase database schema (SQLite)
--- Money is always stored as integer paise (1 rupee = 100 paise) to avoid
--- floating-point rounding bugs.
+-- Paisa database schema (SQLite)
+-- Money is stored as integer paise (1 rupee = 100 paise) to avoid
+-- floating-point rounding bugs. Paisa is a single-person tracker: there are no
+-- accounts or sessions, just this person's transactions and a few settings.
 
 PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS transactions (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  name         TEXT NOT NULL,
-  email        TEXT NOT NULL UNIQUE,
-  avatar_color TEXT NOT NULL DEFAULT '#2563eb',
-  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS groups (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  name        TEXT NOT NULL,
-  description TEXT NOT NULL DEFAULT '',
-  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS group_members (
-  group_id  INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
-  user_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  joined_at TEXT NOT NULL DEFAULT (datetime('now')),
-  PRIMARY KEY (group_id, user_id)
-);
-
-CREATE TABLE IF NOT EXISTS expenses (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  group_id     INTEGER NOT NULL REFERENCES groups(id) ON DELETE CASCADE,
+  type         TEXT NOT NULL CHECK (type IN ('income', 'expense')),
   title        TEXT NOT NULL,
   amount_paise INTEGER NOT NULL CHECK (amount_paise > 0),
-  paid_by      INTEGER NOT NULL REFERENCES users(id),
-  category     TEXT NOT NULL DEFAULT 'Other',
-  spent_on     TEXT NOT NULL DEFAULT (date('now')),
+  category     TEXT NOT NULL,
+  occurred_on  TEXT NOT NULL DEFAULT (date('now')),
   notes        TEXT NOT NULL DEFAULT '',
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS expense_splits (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
-  expense_id  INTEGER NOT NULL REFERENCES expenses(id) ON DELETE CASCADE,
-  user_id     INTEGER NOT NULL REFERENCES users(id),
-  share_paise INTEGER NOT NULL CHECK (share_paise >= 0),
-  UNIQUE (expense_id, user_id)
+-- Small key/value store for preferences such as the monthly budget
+-- (key = 'monthly_budget_paise', value = integer paise as text).
+CREATE TABLE IF NOT EXISTS settings (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_expenses_group ON expenses(group_id);
-CREATE INDEX IF NOT EXISTS idx_expense_splits_expense ON expense_splits(expense_id);
-CREATE INDEX IF NOT EXISTS idx_group_members_user ON group_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_transactions_occurred_on
+  ON transactions(occurred_on DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_transactions_type
+  ON transactions(type);

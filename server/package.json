@@ -1,15 +1,15 @@
 {
-  "name": "splitease-server",
+  "name": "paisa-server",
   "version": "1.0.0",
   "private": true,
-  "description": "Express + SQLite API for SplitEase",
+  "description": "Express + SQLite API for Paisa, a personal finance tracker",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "seed": "node src/scripts/reset-db.js",
-    "test": "node --test"
+    "db:reset": "node src/scripts/reset-db.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": ">=22"

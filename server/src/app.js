@@ -1,9 +1,13 @@
 import express from 'express';
 import cors from 'cors';
-import { CATEGORIES } from './lib/constants.js';
+import {
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+  MAX_AMOUNT_PAISE,
+} from './lib/constants.js';
 import { HttpError } from './lib/httpError.js';
-import { createGroupsRouter } from './routes/groups.js';
-import { createUsersRouter } from './routes/users.js';
+import { createBudgetRouter, createSummaryRouter } from './routes/budget.js';
+import { createTransactionsRouter } from './routes/transactions.js';
 
 /**
  * Build the Express app around an open database connection.
@@ -17,15 +21,21 @@ export function createApp(db, { clientOrigin = 'http://localhost:5173' } = {}) {
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', service: 'splitease-api', time: new Date().toISOString() });
+    res.json({ status: 'ok', service: 'paisa-api', time: new Date().toISOString() });
   });
 
   app.get('/api/meta', (req, res) => {
-    res.json({ categories: CATEGORIES, currency: 'INR' });
+    res.json({
+      currency: 'INR',
+      expenseCategories: EXPENSE_CATEGORIES,
+      incomeCategories: INCOME_CATEGORIES,
+      maxAmountPaise: MAX_AMOUNT_PAISE,
+    });
   });
 
-  app.use('/api/users', createUsersRouter(db));
-  app.use('/api/groups', createGroupsRouter(db));
+  app.use('/api/transactions', createTransactionsRouter(db));
+  app.use('/api/summary', createSummaryRouter(db));
+  app.use('/api/budget', createBudgetRouter(db));
 
   app.use('/api', (req, res) => {
     res.status(404).json({ error: 'API route not found.' });
