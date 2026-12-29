@@ -1,75 +1,73 @@
-## Summary
+# Harden the API with security headers, rate limiting and host binding
 
-Harden the SplitEase API with security headers, rate limiting, stricter request validation, and a documented security policy — without breaking local development.
+**Area:** backend + security · **Difficulty:** advanced
 
-## Current state
+## Context
 
-- `app.js` sets `cors({ origin: clientOrigin })`, `express.json({ limit: '100kb' })`, disables `x-powered-by`, and returns JSON errors. That is the extent of the hardening.
-- There is no `helmet`/security headers, no rate limiting, no `SECURITY.md`, and no tests asserting these protections.
-- Validation is hand-written in `server/src/services/groups.js` (already thorough, with `HttpError` and parameterised SQL) but has no shared schema abstraction and no explicit protection against unusual payloads (e.g. nested objects where strings are expected, prototype-polluting keys, extremely long arrays).
-- Public exposure risk: the app has no authentication yet (tracked separately). Hardening should assume it may be run on a public host.
+Paisa is intentionally a **single-user, local-first app without authentication**: anyone who can reach the server can read and change the data. That is a reasonable design for a tool running on `localhost`, but it means the defaults and the edges deserve care. If a user runs Paisa on a home server or exposes it through a tunnel, today the API listens on all interfaces, sends only minimal headers, has no rate limiting, and there is no written security model. This issue hardens what can be hardened **without adding auth** and documents the boundary honestly.
 
-## What to build
+## Current behaviour
+
+- `server/src/index.js` calls `app.listen(config.port)` with no host → binds all interfaces.
+- `app.js`: `x-powered-by` is disabled, `cors` is restricted to `clientOrigin`, JSON bodies are limited to `100kb`, unknown `/api` routes return `{ error: 'API route not found.' }`, malformed JSON → `400 Request body must be valid JSON.`, oversized JSON → `413 Request body is too large.`, and unexpected errors → generic `500` without a stack trace (logged with `console.error`). Those are good — keep them.
+- No security headers middleware (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` / `frame-ancestors`, `Permissions-Policy`), no rate limiting, no request logging, no `HOST`/`TRUST_PROXY` settings.
+- `createApp(db, { clientOrigin })` is created once per test server; tests must remain fast and deterministic.
+- `.github/` has no Dependabot configuration and CI does not run `npm audit`.
+- There is no `SECURITY.md`.
+
+## Scope
 
 ### 1. Security headers
-
-- Add `helmet` (or set headers manually if you justify it) with a tuned policy:
-  - `Content-Security-Policy` appropriate for the SPA + API: default-src 'self'; scripts/styles from self (note: Vite's dev server injects inline scripts/HMR and the production build's inline theme script from the dark-mode issue may need a hash/nonce or `'unsafe-inline'` only for that script); `img-src 'self' data: blob:` (blob/data for receipt previews/favicon if those issues merge), `connect-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`.
-  - CSP must not break the Vite dev server (`npm run dev`) — typical approach: relax `script-src`/`connect-src` (and websocket `ws:`) only when `NODE_ENV !== 'production'`, or disable CSP in dev with a clear comment. Document the choice.
-  - Keep `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` (or `strict-origin-when-cross-origin`), `X-Frame-Options: DENY` (or rely on `frame-ancestors`), disable `X-Powered-By` (already done). Enable HSTS only when an env flag indicates HTTPS termination (e.g. `ENABLE_HSTS=true`) so local HTTP isn't affected.
+- Add a small middleware in `server/src/` (no new runtime dependency) that sets on every response:
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY` and/or CSP `frame-ancestors 'none'`
+  - `Referrer-Policy: no-referrer`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=()` (or similarly minimal)
+  - `Cross-Origin-Opener-Policy: same-origin`
+  - `Cross-Origin-Resource-Policy: same-origin` when serving only local assets
+- Content-Security-Policy: only meaningful when Express serves the built client (separate Docker/prod-serving issue). If static serving exists, add a configurable CSP compatible with the actual page: scripts/styles from self, `style-src` allowing the Google Fonts stylesheet (`https://fonts.googleapis.com`) and inline styles only if truly required by React `style` props, `font-src 'self' https://fonts.gstatic.com`, `img-src 'self' data:`, `connect-src 'self'` plus the configured API origin if `VITE_API_URL` is cross-origin. Verify the app loads with zero CSP violations in the browser console in dev (Vite) and built production mode. If static serving has not landed yet, put the CSP behind config and implement the non-CSP headers now, with a follow-up note. Self-hosting the Manrope font under `client/public/fonts/` is welcome if it simplifies CSP — mention it in the PR.
 
 ### 2. Rate limiting
+- Add an in-memory rate limiter (fixed window or token bucket) with no external store:
+  - sensible defaults: e.g. mutations (`POST`/`PATCH`/`PUT`/`DELETE` under `/api`) limited to 60 requests per minute per IP, all `/api` GETs to 300 per minute; configurable through `createApp(db, { rateLimit })` and/or env (`RATE_LIMIT_DISABLED=true` for tests if you prefer);
+  - `429 { error: 'Too many requests. Please slow down and try again shortly.' }` with a `Retry-After` header (seconds) and `RateLimit-*` headers if you like;
+  - periodic cleanup or lazy expiry so the bucket map cannot grow without bound; cap map size or expire idle entries;
+  - keyed by `req.ip`, which respects Express `trust proxy`; make `TRUST_PROXY` an env setting (default off) and document that enabling it without a trusted reverse proxy lets clients spoof `X-Forwarded-For` to bypass limits;
+  - ensure background API polling during normal UI use (month switching, editing, toasts) does not trip the limit.
 
-- Add `express-rate-limit` (or a small in-memory limiter) on `/api`:
-  - a general limit for all `/api` requests (e.g. 300 requests per 15 minutes per IP, configurable via env),
-  - a stricter limit for write operations (POST/PATCH/PUT/DELETE) and future auth endpoints (e.g. 30 per 10 minutes; login stricter when auth lands),
-  - JSON 429 response in the existing error shape (`{ "error": "Too many requests. Please try again in a few minutes." }`) plus standard `RateLimit-*` headers; `standardHeaders: true`, `legacyHeaders: false`.
-  - honour `trust proxy` correctly for deployments behind a reverse proxy via an env var (e.g. `TRUST_PROXY=1`), documented, avoiding a naive `app.set('trust proxy', true)` that lets clients spoof IPs when not behind a proxy.
-  - limits configurable by env and **disabled or set very high in `NODE_ENV=test`** (or expose a factory `createApp(db, { rateLimit })`) so tests are deterministic.
-- Add tests: burst requests beyond a tiny configured limit → `429` with JSON body; health/read requests within limit still work; expected rate-limit headers present.
+### 3. Host binding & request hardening
+- Add `HOST` to config, defaulting to `127.0.0.1` (localhost only). Document that Docker or LAN usage must set `HOST=0.0.0.0` explicitly, and log the bound address on startup.
+- Reject JSON request bodies that contain `__proto__`, `constructor` or `prototype` keys (recursively) with `400 { error: 'Request body contains a disallowed key.' }` before they reach services — a small recursive check on parsed bodies. Add tests.
+- If a request has a body on `POST`/`PATCH`/`PUT` but is not `Content-Type: application/json` (for the JSON routes), return `415 { error: 'Content-Type must be application/json.' }`; make sure the existing client always sends the header (it does). Keep `DELETE` and body-less requests working.
+- Keep CORS strict: never allow `CLIENT_ORIGIN=*` silently — reject or warn clearly at startup if someone sets a wildcard. Same-origin production serving needs no CORS.
+- Add a lightweight request logger (method, path, status, duration) in non-test mode; do not log request bodies, headers or the DB path secrets.
 
-### 3. Request validation & payload hygiene
-
-- Introduce a small shared validation layer/helpers (either a lightweight dependency like `zod` — allowed for this issue, discuss in comments — or a tidy internal helper) and route existing request bodies through it without changing successful payloads or existing error semantics (keep the `{ error: string }` shape and `400` statuses; tests should continue to pass).
-- Ensure:
-  - array inputs are length-bounded (e.g. `memberIds`, `participantIds`, `splits` capped at a sensible maximum like 100) and reject nested objects/arrays where primitives are expected;
-  - every user-supplied string has a max length (title, notes, names, descriptions, emails if auth exists);
-  - numeric fields reject `NaN`, `Infinity`, floats where integers are required, and out-of-range values (existing checks mostly cover this — add tests proving it);
-  - reject payloads with unknown/unsupported top-level fields? (Optional: decide and document; at minimum do not let unexpected keys crash or be stored.)
-- Verify SQL injection is impossible (all queries parameterised) and add a test with a malicious-looking title (e.g. `'); DROP TABLE expenses;--`) proving it is stored as plain text.
-- Ensure error responses in production don't leak stack traces or internals (the central handler already hides unknown errors — add a test that a forced internal error returns the generic 500 message without `err.message`/stack).
-
-### 4. CORS & configuration
-
-- Allow multiple origins via `CLIENT_ORIGIN` (comma-separated) and disallow credentials for unknown origins; keep default `http://localhost:5173`. When the frontend is served by Express in production, same-origin requests need no CORS — confirm the config still works.
-- Document any new env vars in `server/.env.example` and README.
-
-### 5. Security policy & docs
-
-- Add **`SECURITY.md`** at the repo root: supported versions, how to report a vulnerability privately (maintainer contact placeholder + GitHub private vulnerability reporting), what to include, and a commitment not to open public issues for vulnerabilities. Mention that the app currently ships without authentication (unless auth has merged) and should not be exposed publicly with real data.
-- Add a short "Security" note in README linking `SECURITY.md` and listing the hardening features (headers, rate limits, validation).
-- Run `npm audit --omit=dev` (server and client) and report results; update dependencies if needed.
+### 4. Dependency & reporting hygiene
+- Add `.github/dependabot.yml` covering npm in `/`, `/server`, `/client` and `github-actions`, weekly.
+- Add `npm audit --audit-level=high` (or an equivalent non-blocking advisory step first) to CI for the three package roots; document the policy in `CONTRIBUTING.md`.
+- Add a `SECURITY.md` with: the threat model (local single-user, no auth by design), “do not expose Paisa directly to the internet without your own access control / reverse-proxy auth / tunnel”, how to report a vulnerability privately, and what is in scope (injection, DoS via unbounded input, path traversal, XSS in the UI) vs out of scope (missing login, physical access to the machine, the SQLite file itself).
+- Update the README “Security” note and env table (`HOST`, `TRUST_PROXY`, `RATE_LIMIT_*`).
 
 ## Acceptance criteria
 
-- [ ] Security headers present on API responses (nosniff, frame options/frame-ancestors, referrer policy, CSP in production) with a documented dev/prod CSP strategy that keeps `npm run dev` fully working.
-- [ ] General and write-specific rate limits return JSON `429` with standard headers; limits are configurable via env and test-friendly.
-- [ ] Input validation rejects oversized arrays, malformed/nested payloads, and non-finite/out-of-range numbers with `400` JSON; all strings are length-bounded.
-- [ ] New tests cover headers, rate-limit `429`, validation rejections, the SQL-injection-as-text case, and the generic 500 handler; all existing tests still pass.
-- [ ] `CLIENT_ORIGIN` supports a comma-separated allowlist; trust-proxy configuration is explicit and documented.
-- [ ] `SECURITY.md` exists and is linked from the README; new env vars documented in `.env.example`.
-- [ ] `npm test` and `npm run build` pass; `npm audit --omit=dev` findings are reported in the PR (and fixed where reasonable).
+- [ ] Every API response (success and error) carries the security headers above; the built app loads with no CSP violations (or CSP is config-gated with a tracked follow-up if prod serving is not merged yet).
+- [ ] Exceeding the mutation limit returns `429` with `Retry-After`; normal UI flows never hit the limit; limiter state does not grow unbounded (test expiry/cleanup).
+- [ ] `HOST` defaults to `127.0.0.1`; setting `HOST=0.0.0.0` binds all interfaces; startup log shows the actual address.
+- [ ] Bodies with `__proto__`/`constructor`/`prototype` keys are rejected with `400` at any nesting depth; non-JSON content types with a body get `415`; malformed JSON and oversize bodies still return the existing `400`/`413` messages.
+- [ ] Server tests cover headers, rate limiting (with an injectable clock or low limit), prototype-key rejection, content-type enforcement, wildcard-origin rejection and that existing 21+ tests keep passing without hitting the limiter.
+- [ ] `SECURITY.md`, Dependabot config, CI audit step and README updates are in place.
+- [ ] `npm test` and `npm run build` pass; no new runtime dependencies required (if you believe one is essential — e.g. `helmet` — justify it in the issue first).
 
 ## Hints
 
-- Rate limiting in tests: pass options into `createApp` (e.g. `createApp(db, { rateLimit: { windowMs: 60_000, max: 3 } })`) rather than mutating env vars globally — cleaner and avoids cross-test interference.
-- With `express-rate-limit` v7+, set `standardHeaders: 'draft-7'` or `true` and `legacyHeaders: false`; check the exact option names against the installed version's docs.
-- If you use `zod`, map `ZodError` issues to the first friendly message (or a `details` array), keeping `{ error }` as the primary field so the frontend's `ApiError` continues to display it.
-- CSP with Vite dev: HMR injects inline module scripts and uses WebSocket to `ws://localhost:5173`, so a dev-safe CSP needs `'unsafe-inline'`/`ws:` or should be omitted in dev. Be explicit and test both modes.
-- Don't break the existing 100kb JSON limit behaviour (413 JSON response).
+- Keep `createApp(db, options)` pure and injectable: pass `{ rateLimit: { max, windowMs, now } }` or disable it in tests except the limiter’s own test file.
+- For the prototype-key check, walk arrays and plain objects iteratively/recursively and stop at the first disallowed own key (`Object.keys`), returning a fixed message (don’t echo the key path from untrusted input unless you escape it).
+- Rate limiter: a `Map<ip, { count, resetAt }>` with a `setInterval(...).unref()` cleanup, or lazy cleanup on access plus a max-entries cap. Remember `Retry-After` is in whole seconds, minimum 1.
+- Don’t break the Vite dev proxy (`/api` → `http://localhost:4000`): the proxy forwards the client IP as `127.0.0.1`, so dev limits apply per machine — fine for one developer.
 
 ## Out of scope
 
-- Authentication/authorization (separate advanced issue), CSRF specifics beyond SameSite cookies once auth exists, WAF/CDN rules, penetration testing.
-- Secret management services, HTTPS certificate provisioning, or reverse-proxy configs.
-- Rewriting every validation message (keep existing user-facing wording where tests depend on it).
+- Authentication, accounts, sessions, multi-user permissions (intentionally excluded from Paisa’s scope).
+- HTTPS/TLS certificates or reverse-proxy configuration files.
+- WAF, intrusion detection, or external logging services.
+- Encrypting the SQLite file at rest.

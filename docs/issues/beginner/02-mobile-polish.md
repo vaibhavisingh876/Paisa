@@ -1,39 +1,46 @@
-## Summary
+# Polish phone and tablet edge cases
 
-Audit SplitEase on small screens and polish the mobile experience so every flow feels first-class on a phone.
+**Area:** frontend · **Difficulty:** beginner
 
-## Current state
+## Context
 
-The layout already collapses at 960px and 720px breakpoints, but it has not had a dedicated mobile pass. Real flows (dashboard cards, group header, expense rows with long titles, the two-column balances/settle-up sidebar, the expense modal with exact split inputs, and the member picker) all need checking at narrow widths.
+Paisa is already responsive: the midnight header bar scales down cleanly on phones, the foreground sheet stacks into one column at ≤ 960px, a floating coral `+` FAB appears on mobile at ≤ 720px, and filters wrap neatly on narrow screens. The base is solid — this task is a careful **audit pass** to find and fix what is still rough on unusual phones, tablets and orientations.
 
-## What to build
+## Current behaviour
 
-1. **Audit first.** Open the app in your browser's device toolbar and test at **320px, 360px, 390px, 768px, and a landscape phone (e.g. 740×360)**. Cover:
-   - Dashboard: heading + "New group" button, stat cards, group cards, long group names.
-   - Group page: header with avatar stack + title + total, expense items with a long title and notes, expanded split breakdown, balances and settle-up cards.
-   - Both modals: scrolling when the keyboard opens / content is taller than the viewport, the close button, member chips grid, exact split rows, segmented control, footer action buttons.
-2. **Fix real issues you find**, such as cramped tap targets, text wrapping awkwardly, horizontal overflow, tiny controls, or modals that are hard to dismiss. Document what you found and fixed in the PR description.
-3. **Touch ergonomics:** interactive controls (buttons, check rows, segmented buttons, inputs, expandable expense summaries) should have a comfortable tap area — aim for ~44px minimum height — and appropriate spacing so nothing is accidentally tapped.
-4. **Sticky actions on phones (optional but nice):** consider making the primary "Add expense" action easy to reach once the expense list is long.
-5. Keep desktop (≥ 1024px) unchanged in spirit — no regressions to the two-column layout.
+- Breakpoints exist at 960 / 720 / 430px in `client/src/styles.css`.
+- On a 320px-wide screen verify the spiral chart sizing, top pill navigation, and category labels inside the add-transaction modal.
+- In landscape on a short phone (e.g. 667 × 375) check that the modal form body scrolls while the footer stays reachable.
+- The icon-only row actions (`.icon-btn-sm`) are 30px — smaller than the 44px touch guidance on touch devices.
+- The toast region sits above the floating mobile `+` button; verify it never covers the primary action or overlaps the home indicator (`env(safe-area-inset-bottom)`).
+- Nothing in the app has been checked on very wide windows (≥ 1600px), at 200% browser zoom, or with Android/iOS on-screen keyboards open.
+
+## Scope
+
+- Walk through Overview, Transactions, Budgets, the add/edit sheet, the delete confirm dialog, the empty/error states and the 404 page at: 320px, 360px, 390px, 430px, landscape phone (e.g. 740 × 360), 768px tablet, 1024px, 1440px and 1920px.
+- Fix any horizontal overflow, clipped text, overlapping fixed elements (sticky top bar, floating `+` FAB, toasts), or unreachable controls you find.
+- Fix narrow-screen label clipping in the transaction modal and spending ring.
+- Make sure row action buttons on touch widths are comfortable to tap (≥ 40–44px hit area) without making rows feel bloated.
+- Check that focus rings and hover styles are not hidden under the sticky top bar when the page scrolls, and that the floating `+` button does not cover the last item of a long list.
+- Confirm no layout shift when the on-screen keyboard opens on the amount input (`dvh` units, `visualViewport` if needed).
 
 ## Acceptance criteria
 
-- [ ] No horizontal scrolling on any page or modal at 320px width.
-- [ ] All primary flows complete on a 360px-wide screen without pinch-zoom: create group, add equal expense, add exact-split expense, read balances, read settle-up suggestions.
-- [ ] Modals remain fully usable and scrollable on short landscape screens; close button and actions are always reachable.
-- [ ] Tap targets and spacing feel comfortable; no text overlaps or gets clipped.
-- [ ] Long titles, descriptions, names, and large rupee amounts wrap or truncate gracefully.
-- [ ] `npm run build` passes and desktop layout is visually unchanged.
+- [ ] No horizontal scrolling at any width from 320px to 1920px on any page.
+- [ ] Category names in the transaction sheet are fully readable at 320px.
+- [ ] No element is clipped, overlapped or unreachable at 200% zoom or in landscape on a short viewport.
+- [ ] Row actions are easy to tap in stacked mode and still look aligned on desktop.
+- [ ] Findings and fixes are summarised in the PR (list any issue that was found and left for a separate follow-up).
+- [ ] `npm run build` passes; no regressions to the desktop layouts.
 
 ## Hints
 
-- Existing breakpoints live at the bottom of `client/src/styles.css` (`@media (max-width: 960px)` and `720px`).
-- Chrome DevTools → Toggle device toolbar lets you set exact widths and simulate touch.
-- Use `.expense-item`, `.settlement-row`, `.split-row`, `.member-chip`, and `.modal` as starting points for inspection.
-- If you change shared components, test the dashboard, group page, and modals together.
+- Browser devtools device toolbar plus the responsive mode is enough; test real keyboard behaviour on at least one phone if you can.
+- Prefer tightening existing breakpoints over adding new ones. Media queries are grouped at the bottom of `client/src/styles.css`.
+- If a fix needs a structural change (for example extra markup around a label), keep it minimal.
 
 ## Out of scope
 
-- A complete visual redesign or new components unrelated to responsiveness.
-- Native/PWA features (offline mode, install prompts).
+- Visual redesign or changing the design tokens.
+- Adding new features such as a pull-to-refresh or swipe gestures.
+- Dark mode (separate beginner issue).

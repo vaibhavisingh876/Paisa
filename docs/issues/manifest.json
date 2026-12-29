@@ -16,122 +16,97 @@
   ],
   "issues": [
     {
-      "title": "Add dark mode with a saved theme preference",
+      "title": "Add a dark theme with a saved preference",
       "labels": ["beginner", "good first issue", "frontend", "SWOC"],
       "file": "beginner/01-dark-mode.md"
     },
     {
-      "title": "Audit and polish the mobile layout",
+      "title": "Polish phone and tablet edge cases",
       "labels": ["beginner", "frontend", "SWOC"],
       "file": "beginner/02-mobile-polish.md"
     },
     {
-      "title": "Give expense categories distinct icons and colours",
+      "title": "Extend loading, empty and error states to edge cases",
+      "labels": ["beginner", "frontend", "SWOC"],
+      "file": "beginner/03-loading-empty-error-states.md"
+    },
+    {
+      "title": "Speed up transaction entry with keyboard shortcuts",
       "labels": ["beginner", "good first issue", "frontend", "SWOC"],
-      "file": "beginner/03-category-badges.md"
+      "file": "beginner/04-transaction-form-shortcuts.md"
     },
     {
-      "title": "Polish loading skeletons, empty states and error states",
+      "title": "Run an accessibility audit and fix what it finds",
       "labels": ["beginner", "frontend", "SWOC"],
-      "file": "beginner/04-loading-empty-error-states.md"
-    },
-    {
-      "title": "Improve validation accessibility in the add-expense form",
-      "labels": ["beginner", "frontend", "SWOC"],
-      "file": "beginner/05-expense-form-a11y.md"
-    },
-    {
-      "title": "Add quick search to the dashboard groups list",
-      "labels": ["beginner", "good first issue", "frontend", "SWOC"],
-      "file": "beginner/06-dashboard-search.md"
-    },
-    {
-      "title": "Accessibility pass: modal focus, skip link and contrast",
-      "labels": ["beginner", "frontend", "SWOC"],
-      "file": "beginner/07-accessibility-pass.md"
+      "file": "beginner/05-accessibility-audit.md"
     },
     {
       "title": "Write docs/ARCHITECTURE.md",
       "labels": ["beginner", "good first issue", "documentation", "SWOC"],
-      "file": "beginner/08-architecture-doc.md"
+      "file": "beginner/06-architecture-doc.md"
     },
     {
-      "title": "Allow editing an existing expense",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/01-edit-expense.md"
+      "title": "Export transactions as CSV",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/01-csv-export.md"
     },
     {
-      "title": "Delete an expense with confirmation",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/02-delete-expense.md"
+      "title": "Paginate the transactions list with a Load more button",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/02-pagination.md"
     },
     {
-      "title": "Add percentage and shares split modes",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/03-split-modes.md"
+      "title": "Let users create and manage their own categories",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/03-custom-categories.md"
     },
     {
-      "title": "Let members record settlement payments",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/04-record-settlement.md"
+      "title": "Add per-category monthly budgets",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/04-category-budgets.md"
     },
     {
-      "title": "Edit group details and manage members",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/05-group-management.md"
+      "title": "Add savings goals with contributions",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/05-savings-goals.md"
     },
     {
-      "title": "Add search, filters and sorting to the group expense list",
-      "labels": ["intermediate", "frontend", "SWOC"],
-      "file": "intermediate/06-expense-filters-sort.md"
+      "title": "Add tags to transactions and filter by tag",
+      "labels": ["intermediate", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "intermediate/06-transaction-tags.md"
     },
     {
-      "title": "Paginate group expenses with a Load more button",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/07-pagination.md"
-    },
-    {
-      "title": "Add a spending insights panel to the group page",
-      "labels": ["intermediate", "frontend", "SWOC"],
-      "file": "intermediate/08-spending-insights.md"
-    },
-    {
-      "title": "Export group expenses and balances as CSV",
-      "labels": ["intermediate", "backend", "frontend", "SWOC"],
-      "file": "intermediate/09-csv-export.md"
-    },
-    {
-      "title": "Add user authentication and per-user authorization",
-      "labels": ["advanced", "backend", "frontend", "security", "SWOC"],
-      "file": "advanced/01-authentication.md"
-    },
-    {
-      "title": "Build a comprehensive automated test suite and expand CI",
+      "title": "Expand the automated test suite and CI pipeline",
       "labels": ["advanced", "testing", "backend", "frontend", "SWOC"],
-      "file": "advanced/02-test-suite-ci.md"
+      "file": "advanced/01-test-suite-ci.md"
     },
     {
-      "title": "Support recurring expenses (weekly / monthly)",
-      "labels": ["advanced", "backend", "frontend", "SWOC"],
-      "file": "advanced/03-recurring-expenses.md"
+      "title": "Support recurring transactions",
+      "labels": ["advanced", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "advanced/02-recurring-transactions.md"
     },
     {
-      "title": "Attach receipt images to expenses",
+      "title": "Attach receipt images to transactions",
       "labels": ["advanced", "backend", "frontend", "security", "SWOC"],
-      "file": "advanced/04-receipt-uploads.md"
+      "file": "advanced/03-receipt-uploads.md"
     },
     {
-      "title": "Add multi-currency groups with exchange rates",
+      "title": "Support multiple currencies with manual exchange rates",
+      "labels": ["advanced", "backend", "frontend", "enhancement", "SWOC"],
+      "file": "advanced/04-multi-currency.md"
+    },
+    {
+      "title": "Add JSON backup/restore and CSV import",
       "labels": ["advanced", "backend", "frontend", "SWOC"],
-      "file": "advanced/05-multi-currency.md"
+      "file": "advanced/05-import-backup.md"
     },
     {
-      "title": "Add Docker setup and production build serving",
+      "title": "Serve the built client from Express and add a Docker setup",
       "labels": ["advanced", "devops", "backend", "SWOC"],
       "file": "advanced/06-docker-prod.md"
     },
     {
-      "title": "Harden the API with security headers, rate limiting and validation",
+      "title": "Harden the API with security headers, rate limiting and host binding",
       "labels": ["advanced", "backend", "security", "SWOC"],
       "file": "advanced/07-security-hardening.md"
     }
