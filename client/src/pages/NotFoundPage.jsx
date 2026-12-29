@@ -1,16 +1,30 @@
 import { Link } from 'react-router-dom';
-import { IconArrowLeft } from '../components/Icons.jsx';
+import { IconArrowRight } from '../components/Icons.jsx';
 
 export default function NotFoundPage() {
   return (
-    <div className="page">
-      <div className="state-card state-card-center">
-        <p className="eyebrow">404</p>
-        <h2>This page went Dutch</h2>
-        <p>We couldn&apos;t find the page you were looking for. Let&apos;s get you back to your groups.</p>
-        <Link to="/" className="btn btn-primary">
-          <IconArrowLeft size={18} /> Back to dashboard
-        </Link>
+    <div className="stage-page">
+      <section className="stage-band stage-band-compact">
+        <div className="stage-inner">
+          <div className="stage-title-group">
+            <p className="stage-kicker">404</p>
+            <h1 className="stage-title">Page not found</h1>
+          </div>
+        </div>
+      </section>
+      <div className="sheet-surface">
+        <div className="sheet-handle" aria-hidden="true" />
+        <div className="sheet-inner">
+          <section className="sheet-panel not-found-panel">
+            <h2 className="panel-title">This page doesn&apos;t exist</h2>
+            <p className="panel-sub">
+              The link may be old, or the page may have moved. Your transactions are safe.
+            </p>
+            <Link to="/" className="btn btn-coral">
+              Back to overview <IconArrowRight size={16} />
+            </Link>
+          </section>
+        </div>
       </div>
     </div>
   );

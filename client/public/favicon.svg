@@ -1,12 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1e7a55" />
-      <stop offset="1" stop-color="#0f4f36" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="url(#bg)" />
-  <path d="M32 14a18 18 0 0 0 0 36V14Z" fill="#ffffff" />
-  <path d="M32 14a18 18 0 0 1 0 36V14Z" fill="#f6d08a" />
-  <circle cx="32" cy="32" r="18" fill="none" stroke="#0f3d2a" stroke-opacity="0.2" stroke-width="2" />
+  <rect width="64" height="64" rx="16" fill="#101520" />
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#3894ff" stroke-width="5" stroke-dasharray="84 42" stroke-linecap="round" transform="rotate(-90 32 32)" />
+  <circle cx="32" cy="32" r="13.5" fill="none" stroke="#00a9b5" stroke-width="4.5" stroke-dasharray="56 30" stroke-linecap="round" transform="rotate(35 32 32)" />
+  <circle cx="32" cy="32" r="7.5" fill="none" stroke="#ef6c68" stroke-width="4" stroke-dasharray="28 20" stroke-linecap="round" transform="rotate(140 32 32)" />
 </svg>
